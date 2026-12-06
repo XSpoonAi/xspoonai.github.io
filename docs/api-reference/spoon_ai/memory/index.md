@@ -10,8 +10,6 @@ title: spoon_ai.memory
 * [spoon\_ai.memory.utils](#spoon_ai.memory.utils)
   * [extract\_memories](#spoon_ai.memory.utils.extract_memories)
   * [extract\_first\_memory\_id](#spoon_ai.memory.utils.extract_first_memory_id)
-* [spoon\_ai.memory.remove\_message](#spoon_ai.memory.remove_message)
-  * [RemoveMessage](#spoon_ai.memory.remove_message.RemoveMessage)
 * [spoon\_ai.memory.checkpointer](#spoon_ai.memory.checkpointer)
   * [Checkpoint](#spoon_ai.memory.checkpointer.Checkpoint)
     * [messages](#spoon_ai.memory.checkpointer.Checkpoint.messages)
@@ -49,6 +47,8 @@ title: spoon_ai.memory
     * [after\_agent](#spoon_ai.memory.checkpointer.CheckpointMiddleware.after_agent)
   * [create\_sqlite\_checkpointer](#spoon_ai.memory.checkpointer.create_sqlite_checkpointer)
   * [create\_memory\_checkpointer](#spoon_ai.memory.checkpointer.create_memory_checkpointer)
+* [spoon\_ai.memory.remove\_message](#spoon_ai.memory.remove_message)
+  * [RemoveMessage](#spoon_ai.memory.remove_message.RemoveMessage)
 * [spoon\_ai.memory.mem0\_client](#spoon_ai.memory.mem0_client)
   * [SpoonMem0](#spoon_ai.memory.mem0_client.SpoonMem0)
     * [add\_text](#spoon_ai.memory.mem0_client.SpoonMem0.add_text)
@@ -98,22 +98,6 @@ def extract_first_memory_id(result: Any) -> Optional[str]
 
 Pull the first memory id from Mem0 responses.
 Supports common id fields: id, _id, memory_id, uuid.
-
-<a id="spoon_ai.memory.remove_message"></a>
-
-# Module `spoon_ai.memory.remove_message`
-
-Helpers for emitting message-removal directives.
-
-<a id="spoon_ai.memory.remove_message.RemoveMessage"></a>
-
-## `RemoveMessage` Objects
-
-```python
-class RemoveMessage(BaseModel)
-```
-
-Lightweight message that signals another message should be removed.
 
 <a id="spoon_ai.memory.checkpointer"></a>
 
@@ -596,6 +580,22 @@ Create an in-memory checkpointer for testing.
 **Returns**:
 
   InMemoryCheckpointer instance
+
+<a id="spoon_ai.memory.remove_message"></a>
+
+# Module `spoon_ai.memory.remove_message`
+
+Helpers for emitting message-removal directives.
+
+<a id="spoon_ai.memory.remove_message.RemoveMessage"></a>
+
+## `RemoveMessage` Objects
+
+```python
+class RemoveMessage(BaseModel)
+```
+
+Lightweight message that signals another message should be removed.
 
 <a id="spoon_ai.memory.mem0_client"></a>
 
