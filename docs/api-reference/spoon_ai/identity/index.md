@@ -7,27 +7,6 @@ title: spoon_ai.identity
 # Table of Contents
 
 * [spoon\_ai.identity](#spoon_ai.identity)
-* [spoon\_ai.identity.did\_resolver](#spoon_ai.identity.did_resolver)
-  * [DIDResolver](#spoon_ai.identity.did_resolver.DIDResolver)
-    * [resolve](#spoon_ai.identity.did_resolver.DIDResolver.resolve)
-    * [resolve\_metadata\_only](#spoon_ai.identity.did_resolver.DIDResolver.resolve_metadata_only)
-    * [verify\_agent](#spoon_ai.identity.did_resolver.DIDResolver.verify_agent)
-* [spoon\_ai.identity.storage\_client](#spoon_ai.identity.storage_client)
-  * [DIDStorageClient](#spoon_ai.identity.storage_client.DIDStorageClient)
-    * [publish\_did\_document](#spoon_ai.identity.storage_client.DIDStorageClient.publish_did_document)
-    * [fetch\_did\_document](#spoon_ai.identity.storage_client.DIDStorageClient.fetch_did_document)
-    * [publish\_credential](#spoon_ai.identity.storage_client.DIDStorageClient.publish_credential)
-    * [close](#spoon_ai.identity.storage_client.DIDStorageClient.close)
-* [spoon\_ai.identity.attestation](#spoon_ai.identity.attestation)
-  * [AttestationManager](#spoon_ai.identity.attestation.AttestationManager)
-    * [create\_attestation](#spoon_ai.identity.attestation.AttestationManager.create_attestation)
-    * [verify\_attestation](#spoon_ai.identity.attestation.AttestationManager.verify_attestation)
-    * [submit\_reputation\_on\_chain](#spoon_ai.identity.attestation.AttestationManager.submit_reputation_on_chain)
-    * [submit\_validation\_on\_chain](#spoon_ai.identity.attestation.AttestationManager.submit_validation_on_chain)
-  * [TrustScoreCalculator](#spoon_ai.identity.attestation.TrustScoreCalculator)
-    * [calculate\_trust\_score](#spoon_ai.identity.attestation.TrustScoreCalculator.calculate_trust_score)
-    * [get\_reputation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_reputation_breakdown)
-    * [get\_validation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_validation_breakdown)
 * [spoon\_ai.identity.did\_models](#spoon_ai.identity.did_models)
   * [VerificationMethodType](#spoon_ai.identity.did_models.VerificationMethodType)
   * [ServiceType](#spoon_ai.identity.did_models.ServiceType)
@@ -40,12 +19,33 @@ title: spoon_ai.identity
     * [to\_did\_document](#spoon_ai.identity.did_models.AgentDID.to_did_document)
     * [to\_agent\_card](#spoon_ai.identity.did_models.AgentDID.to_agent_card)
   * [DIDResolutionResult](#spoon_ai.identity.did_models.DIDResolutionResult)
-* [spoon\_ai.identity.erc8004\_abi](#spoon_ai.identity.erc8004_abi)
 * [spoon\_ai.identity.erc8004\_client](#spoon_ai.identity.erc8004_client)
   * [ERC8004Client](#spoon_ai.identity.erc8004_client.ERC8004Client)
     * [get\_agent\_id\_for\_address](#spoon_ai.identity.erc8004_client.ERC8004Client.get_agent_id_for_address)
     * [register\_agent](#spoon_ai.identity.erc8004_client.ERC8004Client.register_agent)
     * [resolve\_agent](#spoon_ai.identity.erc8004_client.ERC8004Client.resolve_agent)
+* [spoon\_ai.identity.attestation](#spoon_ai.identity.attestation)
+  * [AttestationManager](#spoon_ai.identity.attestation.AttestationManager)
+    * [create\_attestation](#spoon_ai.identity.attestation.AttestationManager.create_attestation)
+    * [verify\_attestation](#spoon_ai.identity.attestation.AttestationManager.verify_attestation)
+    * [submit\_reputation\_on\_chain](#spoon_ai.identity.attestation.AttestationManager.submit_reputation_on_chain)
+    * [submit\_validation\_on\_chain](#spoon_ai.identity.attestation.AttestationManager.submit_validation_on_chain)
+  * [TrustScoreCalculator](#spoon_ai.identity.attestation.TrustScoreCalculator)
+    * [calculate\_trust\_score](#spoon_ai.identity.attestation.TrustScoreCalculator.calculate_trust_score)
+    * [get\_reputation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_reputation_breakdown)
+    * [get\_validation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_validation_breakdown)
+* [spoon\_ai.identity.storage\_client](#spoon_ai.identity.storage_client)
+  * [DIDStorageClient](#spoon_ai.identity.storage_client.DIDStorageClient)
+    * [publish\_did\_document](#spoon_ai.identity.storage_client.DIDStorageClient.publish_did_document)
+    * [fetch\_did\_document](#spoon_ai.identity.storage_client.DIDStorageClient.fetch_did_document)
+    * [publish\_credential](#spoon_ai.identity.storage_client.DIDStorageClient.publish_credential)
+    * [close](#spoon_ai.identity.storage_client.DIDStorageClient.close)
+* [spoon\_ai.identity.erc8004\_abi](#spoon_ai.identity.erc8004_abi)
+* [spoon\_ai.identity.did\_resolver](#spoon_ai.identity.did_resolver)
+  * [DIDResolver](#spoon_ai.identity.did_resolver.DIDResolver)
+    * [resolve](#spoon_ai.identity.did_resolver.DIDResolver.resolve)
+    * [resolve\_metadata\_only](#spoon_ai.identity.did_resolver.DIDResolver.resolve_metadata_only)
+    * [verify\_agent](#spoon_ai.identity.did_resolver.DIDResolver.verify_agent)
 
 <a id="spoon_ai.identity"></a>
 
@@ -54,122 +54,175 @@ title: spoon_ai.identity
 SpoonOS Agent DID Identity Module
 Implements ERC-8004 compliant decentralized identity for agents
 
-<a id="spoon_ai.identity.did_resolver"></a>
+<a id="spoon_ai.identity.did_models"></a>
 
-# Module `spoon_ai.identity.did_resolver`
+# Module `spoon_ai.identity.did_models`
 
-DID Resolver for SpoonOS Agents
-Implements unified DID resolution via IdentityRegistry with NeoFS-first policy
+DID Data Models for SpoonOS Agents
+Following W3C DID Core specification and ERC-8004 standard
 
-<a id="spoon_ai.identity.did_resolver.DIDResolver"></a>
+<a id="spoon_ai.identity.did_models.VerificationMethodType"></a>
 
-## `DIDResolver` Objects
-
-```python
-class DIDResolver()
-```
-
-Unified DID resolver for SpoonOS agents.
-Resolution flow: IdentityRegistry (agentId) → NeoFS (primary) → IPFS (fallback)
-
-<a id="spoon_ai.identity.did_resolver.DIDResolver.resolve"></a>
-
-#### `resolve`
+## `VerificationMethodType` Objects
 
 ```python
-def resolve(agent_id: int) -> DIDResolutionResult
+class VerificationMethodType(str, Enum)
 ```
 
-Resolve agent identity to complete DID document.
+Supported verification method types
 
-**Arguments**:
+<a id="spoon_ai.identity.did_models.ServiceType"></a>
 
-- `agent_id` - On-chain agent token ID from IdentityRegistry
-  
-
-**Returns**:
-
-  DIDResolutionResult with document and metadata
-
-<a id="spoon_ai.identity.did_resolver.DIDResolver.resolve_metadata_only"></a>
-
-#### `resolve_metadata_only`
+## `ServiceType` Objects
 
 ```python
-def resolve_metadata_only(agent_id: int) -> Dict
+class ServiceType(str, Enum)
 ```
 
-Resolve only on-chain metadata (fast path)
+Agent service endpoint types
 
-<a id="spoon_ai.identity.did_resolver.DIDResolver.verify_agent"></a>
+<a id="spoon_ai.identity.did_models.VerificationMethod"></a>
 
-#### `verify_agent`
+## `VerificationMethod` Objects
 
 ```python
-def verify_agent(agent_id: int) -> bool
+class VerificationMethod(BaseModel)
 ```
 
-Verify agent exists and is resolvable
+Cryptographic verification method for DID authentication
 
-<a id="spoon_ai.identity.storage_client"></a>
+<a id="spoon_ai.identity.did_models.ServiceEndpoint"></a>
 
-# Module `spoon_ai.identity.storage_client`
-
-Storage clients for DID documents and agent cards
-Supports NeoFS (primary) and IPFS (backup replication)
-
-<a id="spoon_ai.identity.storage_client.DIDStorageClient"></a>
-
-## `DIDStorageClient` Objects
+## `ServiceEndpoint` Objects
 
 ```python
-class DIDStorageClient()
+class ServiceEndpoint(BaseModel)
 ```
 
-Unified storage client for DID documents
-NeoFS primary with IPFS replication
+Service endpoint for agent interaction
 
-<a id="spoon_ai.identity.storage_client.DIDStorageClient.publish_did_document"></a>
+<a id="spoon_ai.identity.did_models.ReputationScore"></a>
 
-#### `publish_did_document`
+## `ReputationScore` Objects
 
 ```python
-def publish_did_document(agent_id: str, did_document: Dict,
-                         agent_card: Dict) -> Tuple[str, str]
+class ReputationScore(BaseModel)
 ```
 
-Publish DID document and agent card to storage
-Returns (didDocURI, agentCardURI)
+Aggregated reputation score
 
-<a id="spoon_ai.identity.storage_client.DIDStorageClient.fetch_did_document"></a>
+<a id="spoon_ai.identity.did_models.Attestation"></a>
 
-#### `fetch_did_document`
+## `Attestation` Objects
 
 ```python
-def fetch_did_document(uri: str) -> Dict
+class Attestation(BaseModel)
 ```
 
-Fetch DID document from URI (NeoFS or IPFS)
+Verifiable attestation about an agent
 
-<a id="spoon_ai.identity.storage_client.DIDStorageClient.publish_credential"></a>
+<a id="spoon_ai.identity.did_models.AgentCard"></a>
 
-#### `publish_credential`
+## `AgentCard` Objects
 
 ```python
-def publish_credential(agent_id: str, credential: Dict) -> str
+class AgentCard(BaseModel)
 ```
 
-Publish verifiable credential
+Agent Card following Google's A2A protocol
+Provides human-readable agent information
 
-<a id="spoon_ai.identity.storage_client.DIDStorageClient.close"></a>
+<a id="spoon_ai.identity.did_models.AgentDID"></a>
 
-#### `close`
+## `AgentDID` Objects
 
 ```python
-def close()
+class AgentDID(BaseModel)
 ```
 
-Close HTTP clients
+Complete W3C DID Document for SpoonOS Agent
+
+<a id="spoon_ai.identity.did_models.AgentDID.to_did_document"></a>
+
+#### `to_did_document`
+
+```python
+def to_did_document() -> Dict[str, Any]
+```
+
+Export as standard W3C DID Document
+
+<a id="spoon_ai.identity.did_models.AgentDID.to_agent_card"></a>
+
+#### `to_agent_card`
+
+```python
+def to_agent_card() -> Dict[str, Any]
+```
+
+Export agent card separately
+
+<a id="spoon_ai.identity.did_models.DIDResolutionResult"></a>
+
+## `DIDResolutionResult` Objects
+
+```python
+class DIDResolutionResult(BaseModel)
+```
+
+Result of DID resolution
+
+<a id="spoon_ai.identity.erc8004_client"></a>
+
+# Module `spoon_ai.identity.erc8004_client`
+
+ERC-8004 Smart Contract Client
+Handles on-chain interactions with agent registries (IdentityRegistry only)
+
+<a id="spoon_ai.identity.erc8004_client.ERC8004Client"></a>
+
+## `ERC8004Client` Objects
+
+```python
+class ERC8004Client()
+```
+
+Client for interacting with ERC-8004 agent registries
+
+<a id="spoon_ai.identity.erc8004_client.ERC8004Client.get_agent_id_for_address"></a>
+
+#### `get_agent_id_for_address`
+
+```python
+def get_agent_id_for_address(address: str) -> int
+```
+
+Look up the agent ID (ERC-721 token) owned by *address*.
+
+Returns 0 if the address has no registered agent identity.
+
+<a id="spoon_ai.identity.erc8004_client.ERC8004Client.register_agent"></a>
+
+#### `register_agent`
+
+```python
+def register_agent(token_uri: str,
+                   metadata: Optional[List[Tuple[str, bytes]]] = None) -> int
+```
+
+Register agent on IdentityRegistry; returns agentId.
+
+<a id="spoon_ai.identity.erc8004_client.ERC8004Client.resolve_agent"></a>
+
+#### `resolve_agent`
+
+```python
+def resolve_agent(agent_id: int) -> Dict
+```
+
+Resolve agent metadata from IdentityRegistry by agentId.
+
+Returns dict with owner, tokenURI, and common metadata fields.
 
 <a id="spoon_ai.identity.attestation"></a>
 
@@ -315,123 +368,65 @@ def get_validation_breakdown(did: str, limit: int = 10) -> List[Dict]
 
 Get detailed validation submissions
 
-<a id="spoon_ai.identity.did_models"></a>
+<a id="spoon_ai.identity.storage_client"></a>
 
-# Module `spoon_ai.identity.did_models`
+# Module `spoon_ai.identity.storage_client`
 
-DID Data Models for SpoonOS Agents
-Following W3C DID Core specification and ERC-8004 standard
+Storage clients for DID documents and agent cards
+Supports NeoFS (primary) and IPFS (backup replication)
 
-<a id="spoon_ai.identity.did_models.VerificationMethodType"></a>
+<a id="spoon_ai.identity.storage_client.DIDStorageClient"></a>
 
-## `VerificationMethodType` Objects
-
-```python
-class VerificationMethodType(str, Enum)
-```
-
-Supported verification method types
-
-<a id="spoon_ai.identity.did_models.ServiceType"></a>
-
-## `ServiceType` Objects
+## `DIDStorageClient` Objects
 
 ```python
-class ServiceType(str, Enum)
+class DIDStorageClient()
 ```
 
-Agent service endpoint types
+Unified storage client for DID documents
+NeoFS primary with IPFS replication
 
-<a id="spoon_ai.identity.did_models.VerificationMethod"></a>
+<a id="spoon_ai.identity.storage_client.DIDStorageClient.publish_did_document"></a>
 
-## `VerificationMethod` Objects
+#### `publish_did_document`
 
 ```python
-class VerificationMethod(BaseModel)
+def publish_did_document(agent_id: str, did_document: Dict,
+                         agent_card: Dict) -> Tuple[str, str]
 ```
 
-Cryptographic verification method for DID authentication
+Publish DID document and agent card to storage
+Returns (didDocURI, agentCardURI)
 
-<a id="spoon_ai.identity.did_models.ServiceEndpoint"></a>
+<a id="spoon_ai.identity.storage_client.DIDStorageClient.fetch_did_document"></a>
 
-## `ServiceEndpoint` Objects
+#### `fetch_did_document`
 
 ```python
-class ServiceEndpoint(BaseModel)
+def fetch_did_document(uri: str) -> Dict
 ```
 
-Service endpoint for agent interaction
+Fetch DID document from URI (NeoFS or IPFS)
 
-<a id="spoon_ai.identity.did_models.ReputationScore"></a>
+<a id="spoon_ai.identity.storage_client.DIDStorageClient.publish_credential"></a>
 
-## `ReputationScore` Objects
+#### `publish_credential`
 
 ```python
-class ReputationScore(BaseModel)
+def publish_credential(agent_id: str, credential: Dict) -> str
 ```
 
-Aggregated reputation score
+Publish verifiable credential
 
-<a id="spoon_ai.identity.did_models.Attestation"></a>
+<a id="spoon_ai.identity.storage_client.DIDStorageClient.close"></a>
 
-## `Attestation` Objects
+#### `close`
 
 ```python
-class Attestation(BaseModel)
+def close()
 ```
 
-Verifiable attestation about an agent
-
-<a id="spoon_ai.identity.did_models.AgentCard"></a>
-
-## `AgentCard` Objects
-
-```python
-class AgentCard(BaseModel)
-```
-
-Agent Card following Google's A2A protocol
-Provides human-readable agent information
-
-<a id="spoon_ai.identity.did_models.AgentDID"></a>
-
-## `AgentDID` Objects
-
-```python
-class AgentDID(BaseModel)
-```
-
-Complete W3C DID Document for SpoonOS Agent
-
-<a id="spoon_ai.identity.did_models.AgentDID.to_did_document"></a>
-
-#### `to_did_document`
-
-```python
-def to_did_document() -> Dict[str, Any]
-```
-
-Export as standard W3C DID Document
-
-<a id="spoon_ai.identity.did_models.AgentDID.to_agent_card"></a>
-
-#### `to_agent_card`
-
-```python
-def to_agent_card() -> Dict[str, Any]
-```
-
-Export agent card separately
-
-<a id="spoon_ai.identity.did_models.DIDResolutionResult"></a>
-
-## `DIDResolutionResult` Objects
-
-```python
-class DIDResolutionResult(BaseModel)
-```
-
-Result of DID resolution
+Close HTTP clients
 
 <a id="spoon_ai.identity.erc8004_abi"></a>
 
@@ -441,55 +436,60 @@ Shared ERC-8004 ABI fragments (minimal, artifact-free).
 
 These ABIs cover the common calls used by the Python SDK and demos.
 
-<a id="spoon_ai.identity.erc8004_client"></a>
+<a id="spoon_ai.identity.did_resolver"></a>
 
-# Module `spoon_ai.identity.erc8004_client`
+# Module `spoon_ai.identity.did_resolver`
 
-ERC-8004 Smart Contract Client
-Handles on-chain interactions with agent registries (IdentityRegistry only)
+DID Resolver for SpoonOS Agents
+Implements unified DID resolution via IdentityRegistry with NeoFS-first policy
 
-<a id="spoon_ai.identity.erc8004_client.ERC8004Client"></a>
+<a id="spoon_ai.identity.did_resolver.DIDResolver"></a>
 
-## `ERC8004Client` Objects
-
-```python
-class ERC8004Client()
-```
-
-Client for interacting with ERC-8004 agent registries
-
-<a id="spoon_ai.identity.erc8004_client.ERC8004Client.get_agent_id_for_address"></a>
-
-#### `get_agent_id_for_address`
+## `DIDResolver` Objects
 
 ```python
-def get_agent_id_for_address(address: str) -> int
+class DIDResolver()
 ```
 
-Look up the agent ID (ERC-721 token) owned by *address*.
+Unified DID resolver for SpoonOS agents.
+Resolution flow: IdentityRegistry (agentId) → NeoFS (primary) → IPFS (fallback)
 
-Returns 0 if the address has no registered agent identity.
+<a id="spoon_ai.identity.did_resolver.DIDResolver.resolve"></a>
 
-<a id="spoon_ai.identity.erc8004_client.ERC8004Client.register_agent"></a>
-
-#### `register_agent`
+#### `resolve`
 
 ```python
-def register_agent(token_uri: str,
-                   metadata: Optional[List[Tuple[str, bytes]]] = None) -> int
+def resolve(agent_id: int) -> DIDResolutionResult
 ```
 
-Register agent on IdentityRegistry; returns agentId.
+Resolve agent identity to complete DID document.
 
-<a id="spoon_ai.identity.erc8004_client.ERC8004Client.resolve_agent"></a>
+**Arguments**:
 
-#### `resolve_agent`
+- `agent_id` - On-chain agent token ID from IdentityRegistry
+  
+
+**Returns**:
+
+  DIDResolutionResult with document and metadata
+
+<a id="spoon_ai.identity.did_resolver.DIDResolver.resolve_metadata_only"></a>
+
+#### `resolve_metadata_only`
 
 ```python
-def resolve_agent(agent_id: int) -> Dict
+def resolve_metadata_only(agent_id: int) -> Dict
 ```
 
-Resolve agent metadata from IdentityRegistry by agentId.
+Resolve only on-chain metadata (fast path)
 
-Returns dict with owner, tokenURI, and common metadata fields.
+<a id="spoon_ai.identity.did_resolver.DIDResolver.verify_agent"></a>
+
+#### `verify_agent`
+
+```python
+def verify_agent(agent_id: int) -> bool
+```
+
+Verify agent exists and is resolvable
 
