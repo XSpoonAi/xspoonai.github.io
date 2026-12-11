@@ -712,22 +712,50 @@ async def use_comprehensive_mcp():
     return result
 ```
 
-**Browserless** complements the scraping tools above when a task needs a real
-browser session: clicking through search and filter controls, multi-step
-flows, or forms behind bot checks. The hosted server at
-`https://mcp.browserless.io/mcp` speaks Streamable HTTP (`"transport": "http"`)
-and authenticates with `Authorization: Bearer <BROWSERLESS_TOKEN>`. Its
-`browserless_agent` tool is one-shot by default. To keep one browser across
-calls, send `keepSessionAlive: true` on the first call and pass the returned
-`sessionId` on every later call. The server keys the browser by that handle,
-so it survives the new MCP connection `MCPTool` opens for each call.
-Residential or datacenter proxies (`proxy`) and CAPTCHA solving (the `solve`
-command) must be requested explicitly. They help when sites challenge
-automation but do not guarantee access. See the
-[Browserless agent setup guide](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent.md)
-and the runnable [`browserless_agent_demo.py`](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent_demo.py),
-which threads `sessionId` for the agent, closes the browser on success and
-failure, and returns verified structured results.
+**[Browserless](https://www.browserless.io/)** gives agents a real cloud
+browser to act in, and works alongside Firecrawl rather than replacing it.
+Firecrawl retrieves web content. Browserless handles the interaction around
+it: clicking through search and filter controls, filling multi-step forms,
+staying logged in across steps, and handling CAPTCHAs on the way.
+
+The hosted [Browserless MCP server](https://docs.browserless.io/mcp/overview)
+at `https://mcp.browserless.io/mcp` speaks Streamable HTTP
+(`"transport": "http"`) and authenticates with
+`Authorization: Bearer <BROWSERLESS_TOKEN>`. Its
+[`browserless_agent`](https://docs.browserless.io/mcp/browser-agent) tool is
+one-shot by default. To keep one browser across calls, send
+`keepSessionAlive: true` on the first call and pass the returned `sessionId`
+on every later call. The server keys the browser by that handle, so it
+survives the new MCP connection `MCPTool` opens for each call.
+
+What Browserless adds to an agent:
+
+- **Bot protection when a site needs it:** a Windows persona and human-like
+  input by default, plus residential or datacenter
+  [proxies](https://docs.browserless.io/baas/bot-detection/proxies) and
+  [CAPTCHA solving](https://docs.browserless.io/baas/bot-detection/captchas)
+  (Cloudflare Turnstile, reCAPTCHA, hCaptcha and others) on request. These
+  help when sites challenge automation, without guaranteeing access to every
+  site.
+- **Logged-in workflows:** start from a saved
+  [authenticated profile](https://docs.browserless.io/baas/features/authenticated-profiles),
+  fill logins from [1Password](https://docs.browserless.io/baas/features/1password),
+  or hand the session to a person through a
+  [live URL](https://docs.browserless.io/baas/monitor-sessions/hybrid-automation)
+  for a 2FA step.
+- **Debugging:** [session replay](https://docs.browserless.io/baas/monitor-sessions/session-replay)
+  shows what the agent did in the browser.
+- **More tools on the same server:** custom Puppeteer code, page export to
+  PDF or HTML, and Lighthouse audits. See the
+  [tool list](https://docs.browserless.io/mcp/browserless-mcp-server/setup#tools).
+
+The [Browserless agent setup guide](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent.md)
+and the runnable [`browserless_agent_demo.py`](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent_demo.py)
+show a SpoonOS agent that searches and filters a product catalog and submits
+a form protected by Cloudflare Turnstile. The demo threads `sessionId` for the
+agent, closes the browser on success and failure, and returns verified
+structured results. For everything else, see the
+[Browserless documentation](https://docs.browserless.io/).
 
 ### Advanced Parameter Configuration
 
