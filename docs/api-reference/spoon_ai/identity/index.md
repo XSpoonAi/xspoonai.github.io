@@ -28,6 +28,7 @@ title: spoon_ai.identity
     * [calculate\_trust\_score](#spoon_ai.identity.attestation.TrustScoreCalculator.calculate_trust_score)
     * [get\_reputation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_reputation_breakdown)
     * [get\_validation\_breakdown](#spoon_ai.identity.attestation.TrustScoreCalculator.get_validation_breakdown)
+* [spoon\_ai.identity.erc8004\_abi](#spoon_ai.identity.erc8004_abi)
 * [spoon\_ai.identity.did\_models](#spoon_ai.identity.did_models)
   * [VerificationMethodType](#spoon_ai.identity.did_models.VerificationMethodType)
   * [ServiceType](#spoon_ai.identity.did_models.ServiceType)
@@ -40,7 +41,6 @@ title: spoon_ai.identity
     * [to\_did\_document](#spoon_ai.identity.did_models.AgentDID.to_did_document)
     * [to\_agent\_card](#spoon_ai.identity.did_models.AgentDID.to_agent_card)
   * [DIDResolutionResult](#spoon_ai.identity.did_models.DIDResolutionResult)
-* [spoon\_ai.identity.erc8004\_abi](#spoon_ai.identity.erc8004_abi)
 * [spoon\_ai.identity.erc8004\_client](#spoon_ai.identity.erc8004_client)
   * [ERC8004Client](#spoon_ai.identity.erc8004_client.ERC8004Client)
     * [get\_agent\_id\_for\_address](#spoon_ai.identity.erc8004_client.ERC8004Client.get_agent_id_for_address)
@@ -315,6 +315,14 @@ def get_validation_breakdown(did: str, limit: int = 10) -> List[Dict]
 
 Get detailed validation submissions
 
+<a id="spoon_ai.identity.erc8004_abi"></a>
+
+# Module `spoon_ai.identity.erc8004_abi`
+
+Shared ERC-8004 ABI fragments (minimal, artifact-free).
+
+These ABIs cover the common calls used by the Python SDK and demos.
+
 <a id="spoon_ai.identity.did_models"></a>
 
 # Module `spoon_ai.identity.did_models`
@@ -432,14 +440,6 @@ class DIDResolutionResult(BaseModel)
 ```
 
 Result of DID resolution
-
-<a id="spoon_ai.identity.erc8004_abi"></a>
-
-# Module `spoon_ai.identity.erc8004_abi`
-
-Shared ERC-8004 ABI fragments (minimal, artifact-free).
-
-These ABIs cover the common calls used by the Python SDK and demos.
 
 <a id="spoon_ai.identity.erc8004_client"></a>
 
