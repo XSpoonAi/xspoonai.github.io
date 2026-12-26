@@ -656,6 +656,23 @@ class ComprehensiveMCPAgent(SpoonReactMCP):
                 }
             ))
 
+        # Streamable HTTP MCP tool - Browserless cloud browser automation
+        if os.getenv("BROWSERLESS_TOKEN"):
+            mcp_tools.append(MCPTool(
+                name="browserless_agent",  # matches the server's tool name
+                description="Cloud browser automation: navigate, click, type, fill forms and solve CAPTCHAs",
+                mcp_config={
+                    "url": "https://mcp.browserless.io/mcp",
+                    "transport": "http",
+                    "timeout": 120,
+                    "max_retries": 1,  # browser actions are not safe to replay
+                    "headers": {
+                        "Authorization": f"Bearer {os.getenv('BROWSERLESS_TOKEN')}",
+                        "User-Agent": "SpoonOS-ComprehensiveAgent/1.0"
+                    }
+                }
+            ))
+
         # Create tool manager
         self.available_tools = ToolManager(mcp_tools)
 
@@ -668,6 +685,7 @@ class ComprehensiveMCPAgent(SpoonReactMCP):
         4. database_operations: Operate SQLite databases
         5. context7_docs: Access Context7 documentation and library information
         6. firecrawl_scraper: Advanced web scraping and content extraction service
+        7. browserless_agent: Drive a cloud browser for multi-step interaction (search, filters, forms)
 
         Workflow:
         1. Analyze user requirements and determine which tools to use
@@ -693,6 +711,51 @@ async def use_comprehensive_mcp():
     result = await agent.run(task)
     return result
 ```
+
+**[Browserless](https://www.browserless.io/)** gives agents a real cloud
+browser to act in, and works alongside Firecrawl rather than replacing it.
+Firecrawl retrieves web content. Browserless handles the interaction around
+it: clicking through search and filter controls, filling multi-step forms,
+staying logged in across steps, and handling CAPTCHAs on the way.
+
+The hosted [Browserless MCP server](https://docs.browserless.io/mcp/overview)
+at `https://mcp.browserless.io/mcp` speaks Streamable HTTP
+(`"transport": "http"`) and authenticates with
+`Authorization: Bearer <BROWSERLESS_TOKEN>`. Its
+[`browserless_agent`](https://docs.browserless.io/mcp/browser-agent) tool is
+one-shot by default. To keep one browser across calls, send
+`keepSessionAlive: true` on the first call and pass the returned `sessionId`
+on every later call. The server keys the browser by that handle, so it
+survives the new MCP connection `MCPTool` opens for each call.
+
+What Browserless adds to an agent:
+
+- **Bot protection when a site needs it:** a Windows persona and human-like
+  input by default, plus residential or datacenter
+  [proxies](https://docs.browserless.io/baas/bot-detection/proxies) and
+  [CAPTCHA solving](https://docs.browserless.io/baas/bot-detection/captchas)
+  (Cloudflare Turnstile, reCAPTCHA, hCaptcha and others) on request. These
+  help when sites challenge automation, without guaranteeing access to every
+  site.
+- **Logged-in workflows:** start from a saved
+  [authenticated profile](https://docs.browserless.io/baas/features/authenticated-profiles),
+  fill logins from [1Password](https://docs.browserless.io/baas/features/1password),
+  or hand the session to a person through a
+  [live URL](https://docs.browserless.io/baas/monitor-sessions/hybrid-automation)
+  for a 2FA step.
+- **Debugging:** [session replay](https://docs.browserless.io/baas/monitor-sessions/session-replay)
+  shows what the agent did in the browser.
+- **More tools on the same server:** custom Puppeteer code, page export to
+  PDF or HTML, and Lighthouse audits. See the
+  [tool list](https://docs.browserless.io/mcp/browserless-mcp-server/setup#tools).
+
+The [Browserless agent setup guide](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent.md)
+and the runnable [`browserless_agent_demo.py`](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent_demo.py)
+show a SpoonOS agent that searches and filters a product catalog and submits
+a form protected by Cloudflare Turnstile. The demo threads `sessionId` for the
+agent, closes the browser on success and failure, and returns verified
+structured results. For everything else, see the
+[Browserless documentation](https://docs.browserless.io/).
 
 ### Advanced Parameter Configuration
 
@@ -938,6 +1001,22 @@ class DynamicConfigAgent(SpoonReactMCP):
           }
         },
         {
+          "name": "browserless",
+          "type": "mcp",
+          "description": "Browserless hosted MCP server: cloud browser automation",
+          "enabled": true,
+          "mcp_server": {
+            "url": "https://mcp.browserless.io/mcp",
+            "transport": "http",
+            "timeout": 120,
+            "headers": {
+              "Authorization": "Bearer ${BROWSERLESS_TOKEN}",
+              "x-browserless-api-url": "${BROWSERLESS_API_URL}",
+              "User-Agent": "spoon-core (Browserless MCP example)"
+            }
+          }
+        },
+        {
           "name": "crypto_powerdata_cex",
           "type": "builtin",
           "enabled": true,
@@ -984,6 +1063,17 @@ class DynamicConfigAgent(SpoonReactMCP):
   }
 }
 ```
+
+The `browserless` entry above is the same tool entry as
+[`examples/mcp/browserless_mcp.json`](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_mcp.json).
+Load it with `load_mcp_config()` from
+[`browserless_agent_demo.py`](https://github.com/XSpoonAi/spoon-core/blob/main/examples/mcp/browserless_agent_demo.py), or run
+`python -m examples.mcp.browserless_agent_demo --config <file>`. The loader
+fills `${BROWSERLESS_TOKEN}` and the optional `${BROWSERLESS_API_URL}` from the
+environment, drops headers left empty, and rejects tokens in the URL and
+transports other than `http`. The hosted server does not serve SSE. spoon-cli's
+config schema (0.1.1) does not list `"http"` as a transport yet, so load this
+entry through the SDK until the CLI supports Streamable HTTP.
 
 ## Next Steps
 
